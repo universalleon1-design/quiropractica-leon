@@ -75,7 +75,6 @@ export function NewPatientPageView({
   const [sex, setSex] = useState('female');
   const [painDurationHours, setPainDurationHours] = useState('');
   const [painLevel, setPainLevel] = useState<number>(5);
-  const [generalHealth, setGeneralHealth] = useState('Bueno');
   const [sleepHours, setSleepHours] = useState('7 horas');
   const [isPregnant, setIsPregnant] = useState<'No' | 'Sí'>('No');
   const [pregnancyTime, setPregnancyTime] = useState('');
@@ -175,7 +174,7 @@ export function NewPatientPageView({
       mainComplaint: null,
       painDurationHours: painDurationHours.trim(),
       painLevel,
-      generalHealth,
+      generalHealth: null,
       sleepHours: sleepHours.trim(),
       pregnancyStatus: isPregnant === 'Sí' ? `Sí - ${pregnancyTime || 'en gestación'}` : 'No',
       medications: medications.trim(),
@@ -274,7 +273,6 @@ export function NewPatientPageView({
     setOccupation('');
     setPainDurationHours('');
     setPainLevel(5);
-    setGeneralHealth('Bueno');
     setSleepHours('7 horas');
     setIsPregnant('No');
     setPregnancyTime('');
@@ -835,64 +833,41 @@ export function NewPatientPageView({
                   </div>
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <Label>CÓMO EVALÚA SU ESTADO DE SALUD GENERAL?</Label>
-                    <div className="grid grid-cols-4 gap-1.5">
-                      {['Excelente', 'Bueno', 'Regular', 'Malo'].map((opt) => (
-                        <button
-                          key={opt}
-                          type="button"
-                          onClick={() => setGeneralHealth(opt)}
-                          className={cn(
-                            'h-9 rounded-lg text-xs sm:text-sm font-bold border transition',
-                            generalHealth === opt
-                              ? 'bg-cyan-700 text-white border-cyan-700 shadow-xs'
-                              : 'bg-white hover:bg-slate-50 text-slate-700'
-                          )}
-                        >
-                          {opt}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <Label>ESTÁS EMBARAZADA Y CUÁNTO TIEMPO</Label>
-                    <div className="flex gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setIsPregnant('No')}
-                        className={cn(
-                          'h-9 px-4 rounded-lg text-xs sm:text-sm font-bold border transition',
-                          isPregnant === 'No'
-                            ? 'bg-slate-900 text-white'
-                            : 'bg-white hover:bg-slate-50 text-slate-700'
-                        )}
-                      >
-                        No
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setIsPregnant('Sí')}
-                        className={cn(
-                          'h-9 px-4 rounded-lg text-xs sm:text-sm font-bold border transition',
-                          isPregnant === 'Sí'
-                            ? 'bg-cyan-700 text-white'
-                            : 'bg-white hover:bg-slate-50 text-slate-700'
-                        )}
-                      >
-                        Sí
-                      </button>
-                      {isPregnant === 'Sí' && (
-                        <Input
-                          placeholder="¿Cuánto tiempo? (ej. 20 semanas)"
-                          value={pregnancyTime}
-                          onChange={(e) => setPregnancyTime(e.target.value)}
-                          className="h-9 rounded-lg flex-1 text-xs"
-                        />
+                <div className="space-y-1.5">
+                  <Label>ESTÁS EMBARAZADA Y CUÁNTO TIEMPO</Label>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setIsPregnant('No')}
+                      className={cn(
+                        'h-9 px-4 rounded-lg text-xs sm:text-sm font-bold border transition',
+                        isPregnant === 'No'
+                          ? 'bg-slate-900 text-white'
+                          : 'bg-white hover:bg-slate-50 text-slate-700'
                       )}
-                    </div>
+                    >
+                      No
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsPregnant('Sí')}
+                      className={cn(
+                        'h-9 px-4 rounded-lg text-xs sm:text-sm font-bold border transition',
+                        isPregnant === 'Sí'
+                          ? 'bg-cyan-700 text-white'
+                          : 'bg-white hover:bg-slate-50 text-slate-700'
+                      )}
+                    >
+                      Sí
+                    </button>
+                    {isPregnant === 'Sí' && (
+                      <Input
+                        placeholder="¿Cuánto tiempo? (ej. 20 semanas)"
+                        value={pregnancyTime}
+                        onChange={(e) => setPregnancyTime(e.target.value)}
+                        className="h-9 rounded-lg flex-1 text-xs"
+                      />
+                    )}
                   </div>
                 </div>
 
