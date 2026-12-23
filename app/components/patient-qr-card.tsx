@@ -193,21 +193,15 @@ export function PatientQrCard({
   const fileName = `tarjeta-qr-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
   const currentImageUrl = viewMode === 'card' && cardUrl ? cardUrl : directQrUrl;
 
-  const scannableUrl = getScannableUrl(qrValue);
   const waPhone = formatWhatsAppPhone(phone);
-  const whatsappMessage = [
-    `Hola ${name} 👋`,
-    `Te enviamos tu Pase Clínico Personal QR de Quiropráctica León Universal.`,
-    `Preséntalo o ábrelo al llegar a consulta para registrar tu asistencia:`,
-    scannableUrl,
-  ].join('\n\n');
+  const whatsappMessage = `Hola ${name}, te enviamos tu tarjeta QR personal de Quiropráctica León Universal. Muéstrala al llegar a consulta para registrar tu asistencia.`;
   const whatsappUrl = waPhone
     ? `https://wa.me/${waPhone}?text=${encodeURIComponent(whatsappMessage)}`
     : `https://api.whatsapp.com/send?text=${encodeURIComponent(whatsappMessage)}`;
 
   function copyCardImageForWhatsApp() {
     if (!currentImageUrl) return;
-    setWhatsappNotice('Se abrió WhatsApp. Copiando imagen QR…');
+    setWhatsappNotice('Abriendo WhatsApp y copiando la imagen QR…');
 
     if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
       const pngBlobPromise = fetch(currentImageUrl).then((res) => res.blob());
@@ -215,17 +209,17 @@ export function PatientQrCard({
         .write([new ClipboardItem({ 'image/png': pngBlobPromise })])
         .then(() => {
           setWhatsappNotice(
-            'Imagen QR copiada. En WhatsApp presiona Ctrl + V y Enter para enviar la tarjeta.',
+            'Imagen QR copiada. En WhatsApp presiona Ctrl + V y Enter para enviar el QR al paciente.',
           );
         })
         .catch(() => {
           setWhatsappNotice(
-            'Se abrió WhatsApp con el enlace de asistencia. También puedes descargar la imagen para adjuntarla.',
+            'Se abrió WhatsApp. Haz clic en "Descargar imagen" y adjunta el QR en el chat del paciente.',
           );
         });
     } else {
       setWhatsappNotice(
-        'Se abrió WhatsApp con el enlace de asistencia. También puedes descargar la imagen para adjuntarla.',
+        'Se abrió WhatsApp. Haz clic en "Descargar imagen" y adjunta el QR en el chat del paciente.',
       );
     }
   }
@@ -347,7 +341,7 @@ export function PatientQrCard({
             )}
           >
             <MessageCircle className="size-4.5 mr-2" />
-            Enviar por WhatsApp{phone ? ` (${phone})` : ''}
+            Enviar QR por WhatsApp{phone ? ` (${phone})` : ''}
           </a>
         ) : (
           <Button
@@ -371,7 +365,7 @@ export function PatientQrCard({
             ) : (
               <QrCode className="size-4 mr-2" />
             )}{' '}
-            Otras apps
+            Enviar o compartir
           </Button>
           {currentImageUrl && (
             <a
