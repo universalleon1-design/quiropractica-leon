@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import QRCode from 'qrcode';
-import { Download, LoaderCircle, QrCode, Sparkles } from 'lucide-react';
+import { Check, Download, LoaderCircle, MessageCircle, QrCode, Sparkles } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -133,10 +133,29 @@ export async function buildPatientCard(name: string, qrValue: string): Promise<s
   return canvas.toDataURL('image/png');
 }
 
-export function PatientQrCard({ name, qrValue }: { name: string; qrValue: string }) {
+function formatWhatsAppPhone(phone?: string | null): string {
+  if (!phone) return '';
+  const digits = phone.replace(/\D/g, '');
+  if (!digits) return '';
+  if (digits.length === 9 && digits.startsWith('9')) {
+    return `51${digits}`;
+  }
+  return digits;
+}
+
+export function PatientQrCard({
+  name,
+  qrValue,
+  phone,
+}: {
+  name: string;
+  qrValue: string;
+  phone?: string | null;
+}) {
   const [cardUrl, setCardUrl] = useState('');
   const [directQrUrl, setDirectQrUrl] = useState('');
   const [sharing, setSharing] = useState(false);
+  const [whatsappNotice, setWhatsappNotice] = useState('');
   const [viewMode, setViewMode] = useState<'card' | 'qr'>('card');
 
   useEffect(() => {
@@ -173,6 +192,43 @@ export function PatientQrCard({ name, qrValue }: { name: string; qrValue: string
 
   const fileName = `tarjeta-qr-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
   const currentImageUrl = viewMode === 'card' && cardUrl ? cardUrl : directQrUrl;
+
+  async function shareViaWhatsApp() {
+    if (!currentImageUrl) return;
+    setWhatsappNotice('');
+
+    let copiedImage = false;
+    try {
+      if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
+        const blob = await (await fetch(currentImageUrl)).blob();
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        copiedImage = true;
+      }
+    } catch {
+      copiedImage = false;
+    }
+
+    const scannableUrl = getScannableUrl(qrValue);
+    const waPhone = formatWhatsAppPhone(phone);
+    const message = [
+      `Hola ${name} 👋`,
+      `Te enviamos tu Pase Clínico Personal QR de Quiropráctica León Universal.`,
+      `Preséntalo o ábrelo al llegar a consulta para registrar tu asistencia:`,
+      scannableUrl,
+    ].join('\n\n');
+
+    const waUrl = waPhone
+      ? `https://wa.me/${waPhone}?text=${encodeURIComponent(message)}`
+      : `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
+
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+
+    if (copiedImage) {
+      setWhatsappNotice('Imagen QR copiada. Cuando se abra WhatsApp, presiona Ctrl + V para pegar la tarjeta y enviarla.');
+    } else {
+      setWhatsappNotice('Se abrió WhatsApp con el enlace de asistencia. También puedes descargar la imagen para adjuntarla.');
+    }
+  }
 
   async function share() {
     if (!currentImageUrl) return;
@@ -278,32 +334,51 @@ export function PatientQrCard({ name, qrValue }: { name: string; qrValue: string
         )}
       </div>
 
-      <div className="mt-4 flex flex-col sm:flex-row items-center justify-center gap-2.5 max-w-md mx-auto">
+      <div className="mt-4 flex flex-col gap-2.5 max-w-md mx-auto">
         <Button
-          onClick={() => void share()}
-          disabled={!currentImageUrl || sharing}
-          className="h-10 w-full sm:w-auto flex-1 rounded-xl text-sm font-bold bg-cyan-700 hover:bg-cyan-800 text-white shadow-xs"
+          onClick={() => void shareViaWhatsApp()}
+          disabled={!currentImageUrl}
+          className="h-11 w-full rounded-xl text-sm font-extrabold bg-[#25D366] hover:bg-[#1ebe5d] text-white shadow-sm"
         >
-          {sharing ? (
-            <LoaderCircle className="size-4 animate-spin mr-2" />
-          ) : (
-            <QrCode className="size-4 mr-2" />
-          )}{' '}
-          Enviar o compartir
+          <MessageCircle className="size-4.5 mr-2" />
+          Enviar por WhatsApp{phone ? ` (${phone})` : ''}
         </Button>
-        {currentImageUrl && (
-          <a
-            href={currentImageUrl}
-            download={fileName}
-            className={cn(
-              buttonVariants({ variant: 'outline' }),
-              'h-10 w-full sm:w-auto flex-1 rounded-xl px-4 text-sm font-bold border-slate-200 hover:bg-slate-50 text-slate-800',
-            )}
+
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+          <Button
+            variant="outline"
+            onClick={() => void share()}
+            disabled={!currentImageUrl || sharing}
+            className="h-10 w-full sm:w-auto flex-1 rounded-xl text-sm font-bold border-cyan-200 bg-cyan-50/50 hover:bg-cyan-100/70 text-cyan-950"
           >
-            <Download className="size-4 mr-2" /> Descargar imagen
-          </a>
-        )}
+            {sharing ? (
+              <LoaderCircle className="size-4 animate-spin mr-2" />
+            ) : (
+              <QrCode className="size-4 mr-2" />
+            )}{' '}
+            Otras apps
+          </Button>
+          {currentImageUrl && (
+            <a
+              href={currentImageUrl}
+              download={fileName}
+              className={cn(
+                buttonVariants({ variant: 'outline' }),
+                'h-10 w-full sm:w-auto flex-1 rounded-xl px-4 text-sm font-bold border-slate-200 hover:bg-slate-50 text-slate-800',
+              )}
+            >
+              <Download className="size-4 mr-2" /> Descargar imagen
+            </a>
+          )}
+        </div>
       </div>
+
+      {whatsappNotice && (
+        <div className="mt-3 max-w-md mx-auto rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-left text-xs font-semibold text-emerald-900 flex items-start gap-2">
+          <Check className="size-4 shrink-0 mt-0.5 text-emerald-600" />
+          <span>{whatsappNotice}</span>
+        </div>
+      )}
       <p className="mt-2.5 text-center text-[11px] text-muted-foreground">
         Compatible con la cámara de cualquier celular (iPhone / Android) y con el lector de recepción. Puedes enviarlo por WhatsApp o imprimirlo.
       </p>

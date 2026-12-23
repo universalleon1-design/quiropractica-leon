@@ -2811,7 +2811,7 @@ function PatientRecordPage({ patient, onBack, onDeleted, onSaved }: { patient: P
                   <Button onClick={() => void createQr()} disabled={qrLoading} className="rounded-xl">{qrLoading ? <LoaderCircle className="animate-spin" /> : <QrCode />} Crear tarjeta</Button>
                 )}
               </div>
-              {showQr && qrValue && <PatientQrCard name={patient.name} qrValue={qrValue} />}
+              {showQr && qrValue && <PatientQrCard name={patient.name} qrValue={qrValue} phone={patient.phone} />}
             </div>
             <div>
               <h3 className="font-extrabold">Fotografías de evolución</h3>

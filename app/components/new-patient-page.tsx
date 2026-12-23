@@ -323,6 +323,7 @@ export function NewPatientPageView({
           <PatientQrCard
             name={`${result.firstName} ${result.lastName}`}
             qrValue={result.qrValue}
+            phone={result.patient.phone}
           />
 
           {/* Tarjeta de Resumen Clínico Rápido */}
