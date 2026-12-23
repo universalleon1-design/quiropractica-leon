@@ -12,6 +12,7 @@ import {
 type PatientRecord = {
   id: string;
   name: string;
+  packageId: string | null;
   used: number;
   total: number;
 };
@@ -36,10 +37,16 @@ export async function POST(request: Request) {
 
     const patient = await env.DB.prepare(
       `SELECT p.id, p.first_name || ' ' || p.last_name AS name,
+              sp.id AS packageId,
               COALESCE(sp.used_sessions, 0) AS used,
               COALESCE(sp.total_sessions, 0) AS total
        FROM patients p
-       LEFT JOIN session_packages sp ON sp.patient_id = p.id
+       LEFT JOIN session_packages sp ON sp.id = (
+         SELECT id FROM session_packages
+         WHERE patient_id = p.id
+         ORDER BY created_at DESC
+         LIMIT 1
+       )
        WHERE p.qr_token = ?1 OR p.id = ?1 OR (p.dni IS NOT NULL AND p.dni = ?1) OR (p.phone IS NOT NULL AND p.phone = ?1)
        LIMIT 1`,
     )
@@ -55,11 +62,12 @@ export async function POST(request: Request) {
 
     const today = todayInLima();
     const previous = await env.DB.prepare(
-      `SELECT c.checked_in_at AS checkedInAt, a.start_time AS startTime
-       FROM check_ins c
-       JOIN appointments a ON a.id = c.appointment_id
-       WHERE c.patient_id = ? AND a.appointment_date = ?
-       ORDER BY c.checked_in_at DESC
+      `SELECT COALESCE(c.checked_in_at, a.created_at) AS checkedInAt, a.start_time AS startTime
+       FROM appointments a
+       LEFT JOIN check_ins c ON c.appointment_id = a.id
+       WHERE a.patient_id = ? AND a.appointment_date = ?
+         AND (c.id IS NOT NULL OR a.status IN ('completed', 'in_session', 'checked_in'))
+       ORDER BY COALESCE(c.checked_in_at, a.created_at) DESC
        LIMIT 1`,
     )
       .bind(patient.id, today)
@@ -124,13 +132,25 @@ export async function POST(request: Request) {
       ).bind(makeId('audit'), patient.id, now),
     );
 
+    if (patient.packageId) {
+      statements.push(
+        env.DB.prepare(
+          `UPDATE session_packages
+           SET used_sessions = used_sessions + 1
+           WHERE id = ?`,
+        ).bind(patient.packageId),
+      );
+    }
+
     await env.DB.batch(statements);
+
+    const newUsed = patient.packageId ? patient.used + 1 : patient.used;
 
     return NextResponse.json({
       success: true,
       patientId: patient.id,
       name: patient.name,
-      used: patient.used,
+      used: newUsed,
       total: patient.total,
       appointmentTime: formatClinicTime(appointmentTime),
       checkedInAt: now,

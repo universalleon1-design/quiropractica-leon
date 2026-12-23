@@ -57,12 +57,21 @@ export async function PATCH(request: Request) {
         }
       }
 
+      if (appointment.status !== 'checked_in') {
+        statements.push(
+          env.DB.prepare(
+            `UPDATE session_packages
+             SET used_sessions = used_sessions + 1
+             WHERE id = (
+               SELECT id FROM session_packages
+               WHERE patient_id = ?
+               ORDER BY created_at DESC
+               LIMIT 1
+             )`,
+          ).bind(appointment.patientId),
+        );
+      }
       statements.push(
-        env.DB.prepare(
-          `UPDATE session_packages
-           SET used_sessions = used_sessions + 1
-           WHERE patient_id = ?`,
-        ).bind(appointment.patientId),
         env.DB.prepare(
           `INSERT INTO clinical_visits
            (id, appointment_id, patient_id, weight_kg, height_cm, pain_level, notes, completed_at, created_at)

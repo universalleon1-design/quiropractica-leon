@@ -10,13 +10,15 @@ export async function GET() {
   await ensureDbInitialized();
 
   try {
-    const [patients, anamnesis, packages, appointments, payments, assessments] = await Promise.all([
+    const [patients, anamnesis, packages, appointments, payments, assessments, checkIns, clinicalVisits] = await Promise.all([
       env.DB.prepare('SELECT * FROM patients').all(),
       env.DB.prepare('SELECT * FROM patient_anamnesis').all(),
       env.DB.prepare('SELECT * FROM session_packages').all(),
       env.DB.prepare('SELECT * FROM appointments').all(),
       env.DB.prepare('SELECT * FROM payments').all(),
       env.DB.prepare('SELECT * FROM patient_assessments').all(),
+      env.DB.prepare('SELECT * FROM check_ins').all(),
+      env.DB.prepare('SELECT * FROM clinical_visits').all(),
     ]);
 
     return NextResponse.json({
@@ -27,6 +29,8 @@ export async function GET() {
       appointments: appointments.results || [],
       payments: payments.results || [],
       assessments: assessments.results || [],
+      checkIns: checkIns.results || [],
+      clinicalVisits: clinicalVisits.results || [],
     });
   } catch (error) {
     console.error('sync.export.failed', error);
@@ -41,8 +45,17 @@ export async function POST(request: Request) {
   await ensureDbInitialized();
 
   try {
-    const data = (await request.json()) as any;
-    const stmts: any[] = [];
+    const data = (await request.json()) as {
+      patients?: Record<string, string | number | null | undefined>[];
+      anamnesis?: Record<string, string | number | null | undefined>[];
+      packages?: Record<string, string | number | null | undefined>[];
+      appointments?: Record<string, string | number | null | undefined>[];
+      payments?: Record<string, string | number | null | undefined>[];
+      assessments?: Record<string, string | number | null | undefined>[];
+      checkIns?: Record<string, string | number | null | undefined>[];
+      clinicalVisits?: Record<string, string | number | null | undefined>[];
+    };
+    const stmts: ReturnType<typeof env.DB.prepare>[] = [];
 
     if (Array.isArray(data.patients)) {
       for (const p of data.patients) {
@@ -189,6 +202,74 @@ export async function POST(request: Request) {
             pm.method || null,
             pm.notes || null,
             pm.paid_at || new Date().toISOString(),
+          ),
+        );
+      }
+    }
+
+    if (Array.isArray(data.assessments)) {
+      for (const asmt of data.assessments) {
+        stmts.push(
+          env.DB.prepare(
+            `INSERT OR REPLACE INTO patient_assessments
+             (id, patient_id, reason, conditions, body_analysis, weight_kg, height_cm, bmi,
+              healthy_weight_min_kg, healthy_weight_max_kg, target_weight_kg, diet_plan, notes, assessed_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          ).bind(
+            asmt.id,
+            asmt.patient_id,
+            asmt.reason || null,
+            asmt.conditions || null,
+            asmt.body_analysis || null,
+            asmt.weight_kg ?? null,
+            asmt.height_cm ?? null,
+            asmt.bmi ?? null,
+            asmt.healthy_weight_min_kg ?? null,
+            asmt.healthy_weight_max_kg ?? null,
+            asmt.target_weight_kg ?? null,
+            asmt.diet_plan || null,
+            asmt.notes || null,
+            asmt.assessed_at || new Date().toISOString(),
+          ),
+        );
+      }
+    }
+
+    if (Array.isArray(data.checkIns)) {
+      for (const ci of data.checkIns) {
+        stmts.push(
+          env.DB.prepare(
+            `INSERT OR REPLACE INTO check_ins
+             (id, appointment_id, patient_id, location_code, checked_in_at)
+             VALUES (?, ?, ?, ?, ?)`,
+          ).bind(
+            ci.id,
+            ci.appointment_id,
+            ci.patient_id,
+            ci.location_code || 'manual_checkin',
+            ci.checked_in_at || new Date().toISOString(),
+          ),
+        );
+      }
+    }
+
+    if (Array.isArray(data.clinicalVisits)) {
+      for (const cv of data.clinicalVisits) {
+        stmts.push(
+          env.DB.prepare(
+            `INSERT OR REPLACE INTO clinical_visits
+             (id, appointment_id, patient_id, weight_kg, height_cm, pain_level, notes, completed_at, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          ).bind(
+            cv.id,
+            cv.appointment_id || null,
+            cv.patient_id,
+            cv.weight_kg ?? null,
+            cv.height_cm ?? null,
+            cv.pain_level ?? null,
+            cv.notes || null,
+            cv.completed_at || null,
+            cv.created_at || new Date().toISOString(),
           ),
         );
       }

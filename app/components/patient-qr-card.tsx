@@ -7,15 +7,20 @@ import { Download, LoaderCircle, QrCode, Sparkles } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
+const PRODUCTION_QR_ORIGIN = 'https://quiropractica-leon.universalleon1.workers.dev';
+
 export function getScannableUrl(qrValue: string): string {
   if (!qrValue) return '';
+  const token = qrValue.startsWith('QLU-PACIENTE:')
+    ? qrValue.slice('QLU-PACIENTE:'.length)
+    : qrValue;
   if (typeof window !== 'undefined' && window.location?.origin) {
-    const token = qrValue.startsWith('QLU-PACIENTE:')
-      ? qrValue.slice('QLU-PACIENTE:'.length)
-      : qrValue;
-    return `${window.location.origin}/check-in?token=${encodeURIComponent(token)}`;
+    const host = window.location.hostname;
+    const isLocal = host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0';
+    const origin = isLocal ? PRODUCTION_QR_ORIGIN : window.location.origin;
+    return `${origin}/check-in?token=${encodeURIComponent(token)}`;
   }
-  return qrValue;
+  return `${PRODUCTION_QR_ORIGIN}/check-in?token=${encodeURIComponent(token)}`;
 }
 
 export async function buildPatientCard(name: string, qrValue: string): Promise<string> {
