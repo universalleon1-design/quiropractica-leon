@@ -193,40 +193,40 @@ export function PatientQrCard({
   const fileName = `tarjeta-qr-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
   const currentImageUrl = viewMode === 'card' && cardUrl ? cardUrl : directQrUrl;
 
-  async function shareViaWhatsApp() {
+  const scannableUrl = getScannableUrl(qrValue);
+  const waPhone = formatWhatsAppPhone(phone);
+  const whatsappMessage = [
+    `Hola ${name} 👋`,
+    `Te enviamos tu Pase Clínico Personal QR de Quiropráctica León Universal.`,
+    `Preséntalo o ábrelo al llegar a consulta para registrar tu asistencia:`,
+    scannableUrl,
+  ].join('\n\n');
+  const whatsappUrl = waPhone
+    ? `https://wa.me/${waPhone}?text=${encodeURIComponent(whatsappMessage)}`
+    : `https://api.whatsapp.com/send?text=${encodeURIComponent(whatsappMessage)}`;
+
+  function copyCardImageForWhatsApp() {
     if (!currentImageUrl) return;
-    setWhatsappNotice('');
+    setWhatsappNotice('Se abrió WhatsApp. Copiando imagen QR…');
 
-    let copiedImage = false;
-    try {
-      if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
-        const blob = await (await fetch(currentImageUrl)).blob();
-        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-        copiedImage = true;
-      }
-    } catch {
-      copiedImage = false;
-    }
-
-    const scannableUrl = getScannableUrl(qrValue);
-    const waPhone = formatWhatsAppPhone(phone);
-    const message = [
-      `Hola ${name} 👋`,
-      `Te enviamos tu Pase Clínico Personal QR de Quiropráctica León Universal.`,
-      `Preséntalo o ábrelo al llegar a consulta para registrar tu asistencia:`,
-      scannableUrl,
-    ].join('\n\n');
-
-    const waUrl = waPhone
-      ? `https://wa.me/${waPhone}?text=${encodeURIComponent(message)}`
-      : `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
-
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
-
-    if (copiedImage) {
-      setWhatsappNotice('Imagen QR copiada. Cuando se abra WhatsApp, presiona Ctrl + V para pegar la tarjeta y enviarla.');
+    if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
+      const pngBlobPromise = fetch(currentImageUrl).then((res) => res.blob());
+      void navigator.clipboard
+        .write([new ClipboardItem({ 'image/png': pngBlobPromise })])
+        .then(() => {
+          setWhatsappNotice(
+            'Imagen QR copiada. En WhatsApp presiona Ctrl + V y Enter para enviar la tarjeta.',
+          );
+        })
+        .catch(() => {
+          setWhatsappNotice(
+            'Se abrió WhatsApp con el enlace de asistencia. También puedes descargar la imagen para adjuntarla.',
+          );
+        });
     } else {
-      setWhatsappNotice('Se abrió WhatsApp con el enlace de asistencia. También puedes descargar la imagen para adjuntarla.');
+      setWhatsappNotice(
+        'Se abrió WhatsApp con el enlace de asistencia. También puedes descargar la imagen para adjuntarla.',
+      );
     }
   }
 
@@ -335,14 +335,29 @@ export function PatientQrCard({
       </div>
 
       <div className="mt-4 flex flex-col gap-2.5 max-w-md mx-auto">
-        <Button
-          onClick={() => void shareViaWhatsApp()}
-          disabled={!currentImageUrl}
-          className="h-11 w-full rounded-xl text-sm font-extrabold bg-[#25D366] hover:bg-[#1ebe5d] text-white shadow-sm"
-        >
-          <MessageCircle className="size-4.5 mr-2" />
-          Enviar por WhatsApp{phone ? ` (${phone})` : ''}
-        </Button>
+        {currentImageUrl ? (
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={copyCardImageForWhatsApp}
+            className={cn(
+              buttonVariants(),
+              'h-11 w-full rounded-xl text-sm font-extrabold bg-[#25D366] hover:bg-[#1ebe5d] text-white shadow-sm inline-flex items-center justify-center',
+            )}
+          >
+            <MessageCircle className="size-4.5 mr-2" />
+            Enviar por WhatsApp{phone ? ` (${phone})` : ''}
+          </a>
+        ) : (
+          <Button
+            disabled
+            className="h-11 w-full rounded-xl text-sm font-extrabold bg-[#25D366]/60 text-white shadow-sm"
+          >
+            <LoaderCircle className="size-4 animate-spin mr-2" />
+            Preparando WhatsApp...
+          </Button>
+        )}
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5">
           <Button
