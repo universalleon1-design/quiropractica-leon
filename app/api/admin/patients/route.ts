@@ -38,6 +38,13 @@ export async function POST(request: Request) {
     sleepHours?: string;
     pregnancyStatus?: string;
     medications?: string;
+    alcoholUse?: string;
+    drugUse?: string;
+    highBloodPressure?: string;
+    thrombosis?: string;
+    scoliosis?: string;
+    hasSurgeries?: string;
+    surgeryDetails?: string;
     spineInclination?: string;
     spineRotation?: string;
     spineExtension?: string;
@@ -119,12 +126,13 @@ export async function POST(request: Request) {
         `INSERT INTO patient_anamnesis
          (id, patient_id, evaluation_date, dni, age, birth_date, weight_kg, height_cm, address, occupation,
           main_complaint, pain_duration_hours, pain_level, general_health, sleep_hours, pregnancy_status,
-          medications, spine_inclination, spine_rotation, spine_extension, iliac, gait_tiptoes, gait_heels,
+          medications, alcohol_use, drug_use, high_blood_pressure, thrombosis, scoliosis, has_surgeries, surgery_details,
+          spine_inclination, spine_rotation, spine_extension, iliac, gait_tiptoes, gait_heels,
           prone_position, leg_length, sacroiliac_pain, cervical_syndrome, dynamic_palpation, stronger_leg,
           static_palpation, muscle_tension, lumbar_scan, lumbar_hypomobility, lumbar_yes_no, thoracic_scan,
           thoracic_hypomobility, thoracic_listing_level, cervical_c2_c7_rotation, cervical_listing_level,
           cervical_series, clinical_notes, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       ).bind(
         makeId('anamnesis'),
         patientId,
@@ -143,6 +151,13 @@ export async function POST(request: Request) {
         body.sleepHours?.trim() || null,
         body.pregnancyStatus?.trim() || null,
         body.medications?.trim() || null,
+        body.alcoholUse?.trim() || null,
+        body.drugUse?.trim() || null,
+        body.highBloodPressure?.trim() || null,
+        body.thrombosis?.trim() || null,
+        body.scoliosis?.trim() || null,
+        body.hasSurgeries?.trim() || null,
+        body.surgeryDetails?.trim() || null,
         body.spineInclination?.trim() || null,
         body.spineRotation?.trim() || null,
         body.spineExtension?.trim() || null,

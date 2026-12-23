@@ -132,6 +132,13 @@ export async function ensureDbInitialized(db = env.DB) {
         sleep_hours text,
         pregnancy_status text,
         medications text,
+        alcohol_use text,
+        drug_use text,
+        high_blood_pressure text,
+        thrombosis text,
+        scoliosis text,
+        has_surgeries text,
+        surgery_details text,
         spine_inclination text,
         spine_rotation text,
         spine_extension text,
@@ -162,6 +169,13 @@ export async function ensureDbInitialized(db = env.DB) {
     try { await db.prepare('ALTER TABLE patients ADD COLUMN dni text').run(); } catch {}
     try { await db.prepare('ALTER TABLE patients ADD COLUMN address text').run(); } catch {}
     try { await db.prepare('ALTER TABLE patients ADD COLUMN occupation text').run(); } catch {}
+    try { await db.prepare('ALTER TABLE patient_anamnesis ADD COLUMN alcohol_use text').run(); } catch {}
+    try { await db.prepare('ALTER TABLE patient_anamnesis ADD COLUMN drug_use text').run(); } catch {}
+    try { await db.prepare('ALTER TABLE patient_anamnesis ADD COLUMN high_blood_pressure text').run(); } catch {}
+    try { await db.prepare('ALTER TABLE patient_anamnesis ADD COLUMN thrombosis text').run(); } catch {}
+    try { await db.prepare('ALTER TABLE patient_anamnesis ADD COLUMN scoliosis text').run(); } catch {}
+    try { await db.prepare('ALTER TABLE patient_anamnesis ADD COLUMN has_surgeries text').run(); } catch {}
+    try { await db.prepare('ALTER TABLE patient_anamnesis ADD COLUMN surgery_details text').run(); } catch {}
     initDone = true;
   } catch (err) {
     console.warn('ensureDbInitialized error:', err);

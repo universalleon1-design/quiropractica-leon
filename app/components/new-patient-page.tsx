@@ -79,6 +79,13 @@ export function NewPatientPageView({
   const [isPregnant, setIsPregnant] = useState<'No' | 'Sí'>('No');
   const [pregnancyTime, setPregnancyTime] = useState('');
   const [medications, setMedications] = useState('');
+  const [alcoholUse, setAlcoholUse] = useState<'No' | 'Sí'>('No');
+  const [drugUse, setDrugUse] = useState<'No' | 'Sí'>('No');
+  const [highBloodPressure, setHighBloodPressure] = useState<'No' | 'Sí'>('No');
+  const [thrombosis, setThrombosis] = useState<'No' | 'Sí'>('No');
+  const [scoliosis, setScoliosis] = useState<'No' | 'Sí'>('No');
+  const [hasSurgeries, setHasSurgeries] = useState<'No' | 'Sí'>('No');
+  const [surgeryDetails, setSurgeryDetails] = useState('');
 
   // Diagnóstico final y comentarios clínicos
   const [clinicalNotes, setClinicalNotes] = useState('');
@@ -90,7 +97,6 @@ export function NewPatientPageView({
   const [totalAmount, setTotalAmount] = useState('800');
   const [initialPayment, setInitialPayment] = useState('200');
   const [paymentMethod, setPaymentMethod] = useState('Efectivo');
-  const [paymentNotes, setPaymentNotes] = useState('');
 
   const [showBmiHelp, setShowBmiHelp] = useState(false);
 
@@ -178,6 +184,13 @@ export function NewPatientPageView({
       sleepHours: sleepHours.trim(),
       pregnancyStatus: isPregnant === 'Sí' ? `Sí - ${pregnancyTime || 'en gestación'}` : 'No',
       medications: medications.trim(),
+      alcoholUse,
+      drugUse,
+      highBloodPressure,
+      thrombosis,
+      scoliosis,
+      hasSurgeries,
+      surgeryDetails: hasSurgeries === 'Sí' ? surgeryDetails.trim() : null,
       spineInclination: null,
       spineRotation: null,
       spineExtension: null,
@@ -210,7 +223,7 @@ export function NewPatientPageView({
       totalAmount: totalAmountNum,
       initialPayment: initialPaymentNum,
       paymentMethod,
-      paymentNotes: paymentNotes.trim(),
+      paymentNotes: null,
     };
 
     try {
@@ -277,6 +290,13 @@ export function NewPatientPageView({
     setIsPregnant('No');
     setPregnancyTime('');
     setMedications('');
+    setAlcoholUse('No');
+    setDrugUse('No');
+    setHighBloodPressure('No');
+    setThrombosis('No');
+    setScoliosis('No');
+    setHasSurgeries('No');
+    setSurgeryDetails('');
     setClinicalNotes('');
     setStartToday('SI');
     setTotalSessions('10');
@@ -881,6 +901,105 @@ export function NewPatientPageView({
                     className="h-10 rounded-xl"
                   />
                 </div>
+
+                <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3">
+                  <h4 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-900">
+                    Antecedentes y Hábitos de Salud
+                  </h4>
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {[
+                      { label: '¿TOMA ALCOHOL?', value: alcoholUse, onChange: setAlcoholUse },
+                      { label: '¿CONSUME DROGAS?', value: drugUse, onChange: setDrugUse },
+                      { label: '¿SUFRE DE LA PRESIÓN ARTERIAL?', value: highBloodPressure, onChange: setHighBloodPressure },
+                      { label: '¿TIENE TROMBOSIS?', value: thrombosis, onChange: setThrombosis },
+                      { label: '¿TIENE ESCOLIOSIS?', value: scoliosis, onChange: setScoliosis },
+                    ].map((item) => (
+                      <div key={item.label} className="space-y-1.5 rounded-xl bg-white border border-slate-200 p-2.5">
+                        <Label className="text-[11px] sm:text-xs font-extrabold text-slate-800 leading-tight block">
+                          {item.label}
+                        </Label>
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => item.onChange('No')}
+                            className={cn(
+                              'h-9 flex-1 rounded-lg text-xs sm:text-sm font-bold border transition',
+                              item.value === 'No'
+                                ? 'bg-slate-900 text-white border-slate-900'
+                                : 'bg-white hover:bg-slate-50 text-slate-700'
+                            )}
+                          >
+                            No
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => item.onChange('Sí')}
+                            className={cn(
+                              'h-9 flex-1 rounded-lg text-xs sm:text-sm font-bold border transition',
+                              item.value === 'Sí'
+                                ? 'bg-cyan-700 text-white border-cyan-700 shadow-xs'
+                                : 'bg-white hover:bg-slate-50 text-slate-700'
+                            )}
+                          >
+                            Sí
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="space-y-2 rounded-xl bg-white border border-slate-200 p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <Label className="text-xs sm:text-sm font-extrabold text-slate-800">
+                        ¿TIENE ALGUNA OPERACIÓN?
+                      </Label>
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setHasSurgeries('No');
+                            setSurgeryDetails('');
+                          }}
+                          className={cn(
+                            'h-9 px-5 rounded-lg text-xs sm:text-sm font-bold border transition',
+                            hasSurgeries === 'No'
+                              ? 'bg-slate-900 text-white border-slate-900'
+                              : 'bg-white hover:bg-slate-50 text-slate-700'
+                          )}
+                        >
+                          No
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setHasSurgeries('Sí')}
+                          className={cn(
+                            'h-9 px-5 rounded-lg text-xs sm:text-sm font-bold border transition',
+                            hasSurgeries === 'Sí'
+                              ? 'bg-cyan-700 text-white border-cyan-700 shadow-xs'
+                              : 'bg-white hover:bg-slate-50 text-slate-700'
+                          )}
+                        >
+                          Sí
+                        </button>
+                      </div>
+                    </div>
+                    {hasSurgeries === 'Sí' && (
+                      <div className="space-y-1 pt-1">
+                        <Label htmlFor="surgeryDetails" className="text-xs font-semibold text-slate-600">
+                          Detalle de la(s) operación(es)
+                        </Label>
+                        <Textarea
+                          id="surgeryDetails"
+                          rows={2}
+                          placeholder="Escribe qué operación tuvo el paciente, en qué parte del cuerpo, hace cuánto tiempo y observaciones..."
+                          value={surgeryDetails}
+                          onChange={(e) => setSurgeryDetails(e.target.value)}
+                          className="min-h-20 rounded-xl bg-slate-50/60 border-cyan-200 text-sm"
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
 
               <div className="rounded-xl border border-cyan-200/90 bg-cyan-50/40 p-4 sm:p-5 space-y-3.5 shadow-xs">
@@ -1227,19 +1346,6 @@ export function NewPatientPageView({
                           : 'Sin monto fijado'}
                       </span>
                     </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <Label htmlFor="payNotes" className="text-xs font-medium text-muted-foreground">
-                      Nro. de Operación / Observaciones de Pago (opcional)
-                    </Label>
-                    <Input
-                      id="payNotes"
-                      placeholder="Ej. Operación Yape #39281, pago en efectivo recepción..."
-                      value={paymentNotes}
-                      onChange={(e) => setPaymentNotes(e.target.value)}
-                      className="h-10 rounded-xl bg-white text-xs"
-                    />
                   </div>
                 </div>
               </div>

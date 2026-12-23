@@ -2042,6 +2042,13 @@ type PatientRecord = {
     sleep_hours?: string | null;
     pregnancy_status?: string | null;
     medications?: string | null;
+    alcohol_use?: string | null;
+    drug_use?: string | null;
+    high_blood_pressure?: string | null;
+    thrombosis?: string | null;
+    scoliosis?: string | null;
+    has_surgeries?: string | null;
+    surgery_details?: string | null;
     spine_inclination?: string | null;
     spine_rotation?: string | null;
     spine_extension?: string | null;
@@ -2547,6 +2554,33 @@ function PatientRecordPage({ patient, onBack, onDeleted, onSaved }: { patient: P
                     <div className="sm:col-span-2 md:col-span-3">
                       <span className="text-sm text-slate-700 font-bold block">Medicamento que toma</span>
                       <strong className="text-base font-bold text-slate-900 block mt-0.5">{record.anamnesis.medications || 'Ninguno reportado'}</strong>
+                    </div>
+                    {[
+                      { label: 'Toma alcohol', value: record.anamnesis.alcohol_use },
+                      { label: 'Consume drogas', value: record.anamnesis.drug_use },
+                      { label: 'Presión arterial', value: record.anamnesis.high_blood_pressure },
+                      { label: 'Trombosis', value: record.anamnesis.thrombosis },
+                      { label: 'Escoliosis', value: record.anamnesis.scoliosis },
+                    ].map((item) => (
+                      <div key={item.label}>
+                        <span className="text-sm text-slate-700 font-bold block">{item.label}</span>
+                        <Badge className={cn('mt-1 text-sm font-black px-3 py-0.5', item.value === 'Sí' ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-800')}>
+                          {item.value || 'No indicado'}
+                        </Badge>
+                      </div>
+                    ))}
+                    <div className="sm:col-span-2 md:col-span-3">
+                      <span className="text-sm text-slate-700 font-bold block">Operaciones</span>
+                      <div className="mt-1 flex flex-wrap items-center gap-2">
+                        <Badge className={cn('text-sm font-black px-3 py-0.5', record.anamnesis.has_surgeries === 'Sí' ? 'bg-rose-500 text-white' : 'bg-slate-200 text-slate-800')}>
+                          {record.anamnesis.has_surgeries || 'No indicado'}
+                        </Badge>
+                        {record.anamnesis.has_surgeries === 'Sí' && (
+                          <strong className="text-base font-bold text-slate-900">
+                            {record.anamnesis.surgery_details || 'Sin detalles registrados'}
+                          </strong>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>
